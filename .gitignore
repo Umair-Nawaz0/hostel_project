@@ -4,3 +4,19 @@ backend/node_modules/
 
 # env files
 backend/.env
+
+# Any env file anywhere (keep the committed template)
+.env
+.env.*
+!.env.example
+
+# Dependencies anywhere in the tree
+node_modules/
+
+# Logs and OS/editor artifacts
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
