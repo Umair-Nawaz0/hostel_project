@@ -7,6 +7,15 @@ const API = {
 const PHONE_REGEX = /^[+0-9()\-\s]{7,20}$/;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+// Escape values before inserting them into innerHTML so data from the API
+// cannot inject markup or scripts (same helper as hostel.js / staff.js).
+const escapeHtml = (value) => String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+
 const body = document.body;
 const mobileMenuButton = document.getElementById("mobileMenuButton");
 const mobileOverlay = document.getElementById("mobileOverlay");
@@ -177,14 +186,14 @@ const normalizeStudent = (row) => ({
 const populateStatusOptions = () => {
     const selectedValue = studentStatusInput.value;
     studentStatusInput.innerHTML = [`<option value="">Select Status</option>`]
-        .concat(studentMeta.statuses.map((status) => `<option value="${status}">${status}</option>`))
+        .concat(studentMeta.statuses.map((status) => `<option value="${escapeHtml(status)}">${escapeHtml(status)}</option>`))
         .join("");
     studentStatusInput.value = studentMeta.statuses.includes(selectedValue) ? selectedValue : "";
 };
 
 const populateHostelOptions = () => {
     const filterOptions = [`<option value="">All Hostels</option>`]
-        .concat(hostels.map((hostel) => `<option value="${hostel.id}">${hostel.name}</option>`))
+        .concat(hostels.map((hostel) => `<option value="${escapeHtml(hostel.id)}">${escapeHtml(hostel.name)}</option>`))
         .join("");
     hostelFilter.innerHTML = filterOptions;
     hostelFilter.value = selectedHostelId;
@@ -230,19 +239,19 @@ const renderStudents = () => {
     filteredStudents.forEach((student) => {
         const row = document.createElement("tr");
         row.innerHTML = `
-            <td data-label="Name" class="font-semibold text-white">${student.name}</td>
-            <td data-label="Roll Number">${student.rollNumber}</td>
-            <td data-label="Email">${student.email}</td>
-            <td data-label="Phone">${student.phone}</td>
-            <td data-label="Hostel">${student.hostel}</td>
-            <td data-label="Room">${student.roomName}</td>
-            <td data-label="Check-in">${student.joinDate}</td>
-            <td data-label="Status"><span class="status-badge status-${student.status.toLowerCase().replace(/\s+/g, "-")}">${student.status}</span></td>
+            <td data-label="Name" class="font-semibold text-white">${escapeHtml(student.name)}</td>
+            <td data-label="Roll Number">${escapeHtml(student.rollNumber)}</td>
+            <td data-label="Email">${escapeHtml(student.email)}</td>
+            <td data-label="Phone">${escapeHtml(student.phone)}</td>
+            <td data-label="Hostel">${escapeHtml(student.hostel)}</td>
+            <td data-label="Room">${escapeHtml(student.roomName)}</td>
+            <td data-label="Check-in">${escapeHtml(student.joinDate)}</td>
+            <td data-label="Status"><span class="status-badge status-${escapeHtml(student.status.toLowerCase().replace(/\s+/g, "-"))}">${escapeHtml(student.status)}</span></td>
             <td data-label="Actions" class="actions-cell">
                 <div class="row-actions">
-                    <button class="action-btn" data-action="view" data-id="${student.id}" title="View student" aria-label="View student">View</button>
-                    <button class="action-btn" data-action="edit" data-id="${student.id}" title="Edit student" aria-label="Edit student">Edit</button>
-                    <button class="action-btn" data-action="delete" data-id="${student.id}" title="Delete student" aria-label="Delete student">Delete</button>
+                    <button class="action-btn" data-action="view" data-id="${escapeHtml(student.id)}" title="View student" aria-label="View student">View</button>
+                    <button class="action-btn" data-action="edit" data-id="${escapeHtml(student.id)}" title="Edit student" aria-label="Edit student">Edit</button>
+                    <button class="action-btn" data-action="delete" data-id="${escapeHtml(student.id)}" title="Delete student" aria-label="Delete student">Delete</button>
                 </div>
             </td>
         `;
@@ -297,7 +306,7 @@ const loadPageData = async () => {
         if (requestId !== loadRequestId) {
             return;
         }
-        studentTable.innerHTML = `<tr><td colspan="9" class="py-10 text-center text-slate-400">${error.message}</td></tr>`;
+        studentTable.innerHTML = `<tr><td colspan="9" class="py-10 text-center text-slate-400">${escapeHtml(error.message)}</td></tr>`;
     }
 };
 
@@ -340,18 +349,18 @@ const closeFormModal = () => {
 const openDetailsModal = (student) => {
     detailsTitle.textContent = student.name;
     detailsContent.innerHTML = `
-        <div class="detail-item"><p class="detail-label">Roll Number</p><p class="detail-value">${student.rollNumber}</p></div>
-        <div class="detail-item"><p class="detail-label">Full Name</p><p class="detail-value">${student.name}</p></div>
-        <div class="detail-item"><p class="detail-label">Email</p><p class="detail-value">${student.email}</p></div>
-        <div class="detail-item"><p class="detail-label">Phone</p><p class="detail-value">${student.phone}</p></div>
-        <div class="detail-item"><p class="detail-label">Department</p><p class="detail-value">${student.department}</p></div>
-        <div class="detail-item"><p class="detail-label">Program</p><p class="detail-value">${student.program}</p></div>
-        <div class="detail-item"><p class="detail-label">Guardian Name</p><p class="detail-value">${student.guardianName}</p></div>
-        <div class="detail-item"><p class="detail-label">Guardian Phone</p><p class="detail-value">${student.guardianPhone}</p></div>
-        <div class="detail-item"><p class="detail-label">Join Date</p><p class="detail-value">${student.joinDate}</p></div>
-        <div class="detail-item"><p class="detail-label">Status</p><p class="detail-value">${student.status}</p></div>
-        <div class="detail-item"><p class="detail-label">Hostel</p><p class="detail-value">${student.hostel}</p></div>
-        <div class="detail-item"><p class="detail-label">Room</p><p class="detail-value">${student.roomName}</p></div>
+        <div class="detail-item"><p class="detail-label">Roll Number</p><p class="detail-value">${escapeHtml(student.rollNumber)}</p></div>
+        <div class="detail-item"><p class="detail-label">Full Name</p><p class="detail-value">${escapeHtml(student.name)}</p></div>
+        <div class="detail-item"><p class="detail-label">Email</p><p class="detail-value">${escapeHtml(student.email)}</p></div>
+        <div class="detail-item"><p class="detail-label">Phone</p><p class="detail-value">${escapeHtml(student.phone)}</p></div>
+        <div class="detail-item"><p class="detail-label">Department</p><p class="detail-value">${escapeHtml(student.department)}</p></div>
+        <div class="detail-item"><p class="detail-label">Program</p><p class="detail-value">${escapeHtml(student.program)}</p></div>
+        <div class="detail-item"><p class="detail-label">Guardian Name</p><p class="detail-value">${escapeHtml(student.guardianName)}</p></div>
+        <div class="detail-item"><p class="detail-label">Guardian Phone</p><p class="detail-value">${escapeHtml(student.guardianPhone)}</p></div>
+        <div class="detail-item"><p class="detail-label">Join Date</p><p class="detail-value">${escapeHtml(student.joinDate)}</p></div>
+        <div class="detail-item"><p class="detail-label">Status</p><p class="detail-value">${escapeHtml(student.status)}</p></div>
+        <div class="detail-item"><p class="detail-label">Hostel</p><p class="detail-value">${escapeHtml(student.hostel)}</p></div>
+        <div class="detail-item"><p class="detail-label">Room</p><p class="detail-value">${escapeHtml(student.roomName)}</p></div>
     `;
     detailsModal.classList.remove("hidden");
 };

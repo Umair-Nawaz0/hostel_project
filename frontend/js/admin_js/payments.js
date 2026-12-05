@@ -4,6 +4,15 @@ const API = {
     payments: "http://localhost:5000/api/payments"
 };
 
+// Escape values before inserting them into innerHTML so data from the API
+// cannot inject markup or scripts (same helper as hostel.js / staff.js).
+const escapeHtml = (value) => String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+
 const body = document.body;
 const mobileMenuButton = document.getElementById("mobileMenuButton");
 const mobileOverlay = document.getElementById("mobileOverlay");
@@ -102,7 +111,7 @@ const normalizePayment = (row) => ({
 
 const populateHostels = () => {
     hostelFilter.innerHTML = [`<option value="">All Hostels</option>`]
-        .concat(hostels.map((hostel) => `<option value="${hostel.id}">${hostel.name}</option>`))
+        .concat(hostels.map((hostel) => `<option value="${escapeHtml(hostel.id)}">${escapeHtml(hostel.name)}</option>`))
         .join("");
     hostelFilter.value = selectedHostelId;
 };
@@ -112,7 +121,7 @@ const populateStudents = () => {
         ? students.filter((student) => student.hostelId === Number(selectedHostelId))
         : students;
     studentSelect.innerHTML = scopedStudents.map((student) => (
-        `<option value="${student.id}">${student.name} • ${student.hostel}</option>`
+        `<option value="${escapeHtml(student.id)}">${escapeHtml(student.name)} • ${escapeHtml(student.hostel)}</option>`
     )).join("");
 };
 
@@ -134,13 +143,13 @@ const render = () => {
         rows.forEach((payment) => {
             const row = document.createElement("tr");
             row.innerHTML = `
-                <td class="font-semibold text-white">${payment.id}</td>
-                <td>${payment.studentName}</td>
-                <td>${payment.hostel}</td>
+                <td class="font-semibold text-white">${escapeHtml(payment.id)}</td>
+                <td>${escapeHtml(payment.studentName)}</td>
+                <td>${escapeHtml(payment.hostel)}</td>
                 <td>PKR ${payment.amount.toLocaleString()}</td>
-                <td>${payment.date}</td>
-                <td><span class="status-badge status-${payment.status.toLowerCase().replace(/\s+/g, "-")}">${payment.status}</span></td>
-                <td><button class="action-btn" data-id="${payment.id}">View Details</button></td>
+                <td>${escapeHtml(payment.date)}</td>
+                <td><span class="status-badge status-${escapeHtml(payment.status.toLowerCase().replace(/\s+/g, "-"))}">${escapeHtml(payment.status)}</span></td>
+                <td><button class="action-btn" data-id="${escapeHtml(payment.id)}">View Details</button></td>
             `;
             paymentsTable.appendChild(row);
         });
@@ -174,12 +183,12 @@ const closeDetailsModal = () => detailsModal.classList.add("hidden");
 const openDetails = (payment) => {
     detailsTitle.textContent = `Payment #${payment.id}`;
     detailsContent.innerHTML = `
-        <div class="detail-item"><p class="detail-label">Payment ID</p><p class="detail-value">${payment.id}</p></div>
-        <div class="detail-item"><p class="detail-label">Student Name</p><p class="detail-value">${payment.studentName}</p></div>
-        <div class="detail-item"><p class="detail-label">Hostel</p><p class="detail-value">${payment.hostel}</p></div>
+        <div class="detail-item"><p class="detail-label">Payment ID</p><p class="detail-value">${escapeHtml(payment.id)}</p></div>
+        <div class="detail-item"><p class="detail-label">Student Name</p><p class="detail-value">${escapeHtml(payment.studentName)}</p></div>
+        <div class="detail-item"><p class="detail-label">Hostel</p><p class="detail-value">${escapeHtml(payment.hostel)}</p></div>
         <div class="detail-item"><p class="detail-label">Amount</p><p class="detail-value">PKR ${payment.amount.toLocaleString()}</p></div>
-        <div class="detail-item"><p class="detail-label">Date</p><p class="detail-value">${payment.date}</p></div>
-        <div class="detail-item"><p class="detail-label">Status</p><p class="detail-value">${payment.status}</p></div>
+        <div class="detail-item"><p class="detail-label">Date</p><p class="detail-value">${escapeHtml(payment.date)}</p></div>
+        <div class="detail-item"><p class="detail-label">Status</p><p class="detail-value">${escapeHtml(payment.status)}</p></div>
     `;
     detailsModal.classList.remove("hidden");
 };
@@ -211,7 +220,7 @@ const loadPageData = async () => {
         populateStudents();
         await loadPayments();
     } catch (error) {
-        paymentsTable.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-slate-400">${error.message}</td></tr>`;
+        paymentsTable.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-slate-400">${escapeHtml(error.message)}</td></tr>`;
     }
 };
 
