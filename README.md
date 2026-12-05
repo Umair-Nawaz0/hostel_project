@@ -157,6 +157,7 @@ Download or clone the repository from the GitHub link provided above.
 
 ```bash
 git clone https://github.com/Umair-Nawaz0/hostel_project
+```
 
 
 ## 2. Create MySQL Database
@@ -169,7 +170,11 @@ Example:
 CREATE DATABASE hostel_management;
 ```
 
-After creating the database, import/run the SQL queries provided inside the database folder.
+After creating the database, run the schema in `backend/config/schemaSnapshot.sql` to create the tables:
+
+```bash
+mysql -u root -p hostel_management < backend/config/schemaSnapshot.sql
+```
 
 ---
 
@@ -195,7 +200,11 @@ npm install
 
 ## 5. Create `.env` File
 
-Inside the backend folder, create a `.env` file and add your database configuration.
+Inside the backend folder, copy `.env.example` to `.env` and fill in your database configuration (the `.env` file is git-ignored; never commit it).
+
+```bash
+cp .env.example .env
+```
 
 Example:
 
@@ -205,8 +214,11 @@ DB_USER=root
 DB_PASSWORD=your_password
 DB_NAME=hostel_management
 DB_PORT=3306
+DB_SSL=false
 PORT=5000
 ```
+
+Set `DB_SSL=true` when connecting to a remote database such as AWS RDS.
 
 ---
 
@@ -224,12 +236,14 @@ If everything is configured correctly, the server will start successfully.
 
 ## 7. Open Frontend
 
-Open the frontend HTML files in your browser.
+Open the frontend HTML files in your browser. The pages call the API at `http://localhost:5000/api`, so keep the backend running.
 
 Example:
 
-- `login.html`
-- `dashboard.html`
+- `frontend/admin_pages/login.html`
+- `frontend/admin_pages/dashboard.html`
+
+> **Note:** the login page is a front-end demo only; the API itself does not require authentication yet. Do not expose the backend publicly with real data.
 
 Now the application should work properly.
 
